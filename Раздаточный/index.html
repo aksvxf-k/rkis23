@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Массивы и коллекции — вход</title>
+	<script src="personnel.js" defer></script>
+	<style>
+		:root { color-scheme: light; font-family: Arial, sans-serif; color: #172033; background: #f3f6fb; }
+		* { box-sizing: border-box; }
+		body { margin: 0; min-height: 100vh; display: grid; grid-template-rows: 1fr auto; }
+		main { width: min(760px, calc(100% - 32px)); margin: auto; padding: 48px 0; }
+		.card { background: white; border: 1px solid #e1e7f0; border-radius: 20px; padding: clamp(24px, 6vw, 48px); box-shadow: 0 16px 48px #273b5c12; }
+		h1 { margin: 0 0 12px; text-align: center; font-size: clamp(28px, 5vw, 40px); }
+		.lead { text-align: center; color: #62708a; margin: 0 0 32px; }
+		label { display: block; font-weight: 700; margin: 18px 0 7px; }
+		input { width: 100%; border: 1px solid #cbd4e2; border-radius: 10px; padding: 13px 14px; font: inherit; }
+		input:focus { outline: 3px solid #d7e6ff; border-color: #3976d2; }
+		button, a.button { border: 0; border-radius: 10px; background: #2866c7; color: white; padding: 13px 20px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
+		button:hover, a.button:hover { background: #1e50a0; }
+		form button { width: 100%; margin-top: 24px; }
+		.notice { margin: 24px 0 0; padding: 16px; border-radius: 10px; background: #eef4ff; line-height: 1.55; }
+		.notice.error { background: #fff0ef; color: #8b2924; }
+		footer { text-align: center; padding: 20px; color: #62708a; }
+		footer h3 { margin: 0 0 8px; }
+		footer a { color: #2866c7; }
+	</style>
+</head>
+<body>
+<main>
+	<section class="card">
+		<h1>Массивы и коллекции</h1>
+		<p class="lead">Войдите, чтобы открыть профиль преподавателя</p>
+		<form id="login-form">
+			<label for="login">Логин</label>
+			<input id="login" name="login" autocomplete="username" required>
+			<label for="password">Пароль</label>
+			<input id="password" name="password" type="password" autocomplete="current-password" required>
+			<button type="submit">Войти</button>
+		</form>
+		<div id="result" aria-live="polite"></div>
+	</section>
+</main>
+<footer><h3>Добро пожаловать</h3><a href="https://yyyy.v1svaldis.dev/" target="_blank" rel="noopener">ТЫК</a></footer>
+<script>
+	document.getElementById('login-form').addEventListener('submit', function (event) {
+		event.preventDefault();
+		const login = this.elements.login.value.trim();
+		const password = this.elements.password.value;
+		const teacher = personnel.find(person => person.authorization.login === login && person.authorization.password === password);
+		const result = document.getElementById('result');
+		if (!teacher) {
+			localStorage.removeItem('teacherProfile');
+			result.className = 'notice error';
+			result.textContent = 'К сожалению, такой преподаватель в системе не найден. Проверьте логин и пароль и попробуйте ещё раз.';
+			return;
+		}
+		localStorage.setItem('teacherProfile', JSON.stringify(teacher.user_info));
+		result.className = 'notice';
+		result.innerHTML = '<strong>Преподаватель с учетными данными найден в системе.</strong><br><br><a class="button" href="profile.html">Перейти в профиль</a>';
+	});
+</script>
+</body>
+</html>

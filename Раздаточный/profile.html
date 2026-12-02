@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Профиль преподавателя</title>
+	<style>
+		:root { font-family: Arial, sans-serif; color: #172033; background: #f3f6fb; }
+		* { box-sizing: border-box; }
+		body { margin: 0; min-height: 100vh; display: grid; grid-template-rows: 1fr auto; }
+		main { width: min(900px, calc(100% - 32px)); margin: auto; padding: 40px 0; }
+		.card { background: white; border: 1px solid #e1e7f0; border-radius: 20px; padding: clamp(24px, 5vw, 44px); box-shadow: 0 16px 48px #273b5c12; }
+		h1 { margin: 0 0 28px; text-align: center; }
+		.person { display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: start; }
+		img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 16px; background: #eef2f8; }
+		h2 { margin: 0 0 22px; font-size: 27px; }
+		dl { margin: 0; }
+		.row { display: grid; grid-template-columns: minmax(180px, auto) 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid #edf0f5; line-height: 1.5; }
+		dt { font-weight: 700; } dd { margin: 0; overflow-wrap: anywhere; }
+		.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+		a.button { border-radius: 10px; background: #2866c7; color: white; padding: 12px 18px; text-decoration: none; font-weight: 700; }
+		a.secondary { color: #2866c7; background: #eef4ff; }
+		.empty { text-align: center; line-height: 1.6; }
+		footer { text-align: center; padding: 20px; color: #62708a; }
+		footer h3 { margin: 0 0 8px; } footer a { color: #2866c7; }
+		@media (max-width: 620px) { .person { grid-template-columns: 1fr; } img { max-width: 220px; } .row { grid-template-columns: 1fr; gap: 3px; } }
+	</style>
+</head>
+<body>
+<main><section class="card" id="profile" aria-live="polite"></section></main>
+<footer><h3>Добро пожаловать</h3><a href="https://yyyy.v1svaldis.dev/" target="_blank" rel="noopener">ТЫК</a></footer>
+<script>
+	const container = document.getElementById('profile');
+	let teacher;
+	try { teacher = JSON.parse(localStorage.getItem('teacherProfile')); } catch (error) { teacher = null; }
+	if (!teacher || typeof teacher !== 'object') {
+		container.innerHTML = '<div class="empty"><h1>Профиль не найден</h1><p>Сначала войдите в систему, чтобы открыть профиль преподавателя.</p><a class="button" href="index.html">Перейти ко входу</a></div>';
+	} else {
+		const fullName = [teacher.surname, teacher.name, teacher.patronymic].filter(Boolean).join(' ');
+		const fields = [
+			['Должность', teacher.post],
+			['Категория', teacher.category],
+			['Уровень образования', teacher.level_edu],
+			['Стаж общий / в колледже', `${teacher.experience_total} / ${teacher.experience_college}`],
+			['Email', teacher.email]
+		];
+		container.innerHTML = `<h1>Добро пожаловать в профиль преподавателя</h1>
+			<div class="person"><img id="teacher-photo" alt="Фото: ${fullName}"><div><h2>${fullName}</h2><dl>${fields.map(([label, value]) => `<div class="row"><dt>${label}:</dt><dd>${value ?? ''}</dd></div>`).join('')}</dl></div></div>
+			<div class="actions"><a class="button secondary" href="index.html">Вернуться ко входу</a></div>`;
+		const photo = document.getElementById('teacher-photo');
+		photo.src = teacher.img || '';
+		photo.onerror = () => { photo.hidden = true; };
+	}
+</script>
+</body>
+</html>
